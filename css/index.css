@@ -1,0 +1,195 @@
+/* =====================================================================
+   INDEX.CSS — Estilos específicos da página principal
+   Calculadora de Capacidade Produtiva
+   Layout enxuto: formulário → texto pronto → cards pequenos
+   Depende de: style.css
+   ===================================================================== */
+
+/* ── WRAPPER ─────────────────────────────────────────────────────────── */
+.content-wrapper { padding: 32px; }
+
+@media (max-width: 768px) { .content-wrapper { padding: 16px; } }
+
+/* Navbar sem menu sanduíche: o link "Guia" fica sempre visível */
+@media (max-width: 860px) {
+  .navbar-links {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .navbar-links a { padding: 8px 10px; }
+}
+
+/* ── CAMPO COM UNIDADE ───────────────────────────────────────────────── */
+.input-unidade { position: relative; }
+.input-unidade input { padding-right: 44px; }
+
+.input-unidade .unidade {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-500);
+  pointer-events: none;
+}
+
+#resumo-fatores { margin-top: 4px; }
+#resumo-fatores p { margin: 0; }
+
+/* ── TEXTO PRONTO (JUSTIFICATIVA) ────────────────────────────────────── */
+.justificativa-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.justificativa-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 12px 20px;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.justificativa-header > svg {
+  width: 16px; height: 16px;
+  stroke: var(--verde-texto); fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.justificativa-header h3 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+  flex: 1;
+  min-width: 180px;
+}
+
+.justificativa-acoes { display: flex; gap: 8px; }
+
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-mini svg {
+  width: 14px; height: 14px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.btn-mini:hover:not(:disabled) { border-color: var(--navy); background: var(--navy); color: var(--white); }
+.btn-mini:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.justificativa-texto {
+  padding: 18px 20px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--gray-900);
+}
+
+.justificativa-texto .valor-destaque {
+  color: var(--navy);
+  background: linear-gradient(transparent 62%, var(--gold-light) 62%);
+  padding: 0 1px;
+  white-space: nowrap;
+}
+
+/* Sem cálculo: mostra o que falta preencher ou o aviso */
+.justificativa-texto.vazia {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--gray-500);
+}
+
+.justificativa-texto.vazia[data-estado="aviso"] {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--warning-tx);
+  background: var(--warning-bg);
+}
+
+.justificativa-texto.vazia[data-estado="erro"] {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+/* ── CARDS PEQUENOS ──────────────────────────────────────────────────── */
+.mini-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.mini-card {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--verde);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mini-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+
+.mini-valor {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .mini-cards { grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* Destaque rápido quando o valor muda (visual.js) */
+.atualizado { animation: pulsoValor 0.6s ease-out; }
+
+@keyframes pulsoValor {
+  0%   { color: var(--campo); transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}

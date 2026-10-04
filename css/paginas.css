@@ -1,0 +1,186 @@
+/* =====================================================================
+   PAGINAS.CSS — Páginas auxiliares (guia rápido e testes)
+   Depende de: style.css
+   ===================================================================== */
+
+/* ── CONTAINER ───────────────────────────────────────────────────────── */
+.pagina-container {
+  max-width: 900px;
+  margin: 36px auto;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(1, 33, 105, 0.04), 0 16px 48px rgba(1, 33, 105, 0.12);
+  overflow: hidden;
+  animation: fadeUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@media (max-width: 940px) { .pagina-container { margin: 24px 16px; } }
+@media (max-width: 600px) { .pagina-container { margin: 0; border-radius: 0; box-shadow: none; } }
+
+.pagina-hero {
+  background: var(--navy);
+  border-bottom: 4px solid var(--verde);
+  padding: 44px 40px 38px;
+}
+
+.pagina-hero h1 { color: var(--white); font-size: 26px; margin-bottom: 8px; }
+.pagina-hero p  { color: rgba(255, 255, 255, 0.72); font-size: 14px; }
+.pagina-hero code { background: rgba(255, 255, 255, 0.12); color: var(--white); }
+
+.pagina-body { padding: 36px 40px 40px; }
+
+@media (max-width: 600px) {
+  .pagina-hero { padding: 32px 16px 28px; }
+  .pagina-body { padding: 24px 16px; }
+}
+
+/* ── GUIA ────────────────────────────────────────────────────────────── */
+.section-title {
+  font-size: 18px;
+  margin: 36px 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--navy);
+}
+.section-title:first-child { margin-top: 0; }
+
+.passos { display: grid; gap: 12px; }
+
+.passo {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 16px;
+  align-items: start;
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+}
+
+.passo-num {
+  width: 36px; height: 36px;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+.passo h3 { font-size: 14.5px; margin-bottom: 4px; }
+.passo p  { font-size: 13.5px; color: var(--gray-500); }
+
+.formula {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--verde);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--navy);
+}
+
+.formula-gold { border-left-color: var(--gold); background: var(--gold-pale); }
+
+.formula-label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 4px;
+}
+
+.exemplo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+@media (max-width: 600px) { .exemplo-grid { grid-template-columns: 1fr; } }
+
+.exemplo-col {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+
+.exemplo-col h4 {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.ex-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dotted var(--border);
+  font-size: 14px;
+}
+.ex-linha:last-child { border-bottom: none; }
+.ex-linha .el { color: var(--gray-500); }
+.ex-linha .ev { font-family: var(--font-serif); font-weight: 700; color: var(--navy); }
+
+/* ── TESTES ──────────────────────────────────────────────────────────── */
+.testes-resumo {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--gray-50);
+  color: var(--navy);
+}
+.testes-resumo[data-resultado="passou"] { background: var(--campo-pale); color: var(--campo-dark); }
+.testes-resumo[data-resultado="falhou"] { background: var(--danger-bg); color: var(--danger); }
+
+.testes-resumo + .botoes-acao { margin-top: 14px; }
+.testes-resumo + .botoes-acao .btn { flex: 0 1 auto; }
+
+.teste-grupo { margin-top: 28px; }
+.teste-grupo h2 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--navy);
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 2px solid var(--navy);
+}
+
+.teste-linha {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 4px 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 14px;
+}
+
+.teste-marca { font-weight: 700; text-align: center; }
+.teste-linha[data-resultado="passou"] .teste-marca { color: var(--campo); }
+.teste-linha[data-resultado="falhou"] .teste-marca { color: var(--danger); }
+.teste-linha[data-resultado="falhou"] .teste-nome  { color: var(--danger); font-weight: 600; }
+
+.teste-erro {
+  grid-column: 2;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  padding: 6px 10px;
+  border-radius: var(--radius);
+}
+
+/* Interface invisível usada pelos testes de integração */
+.sandbox { position: absolute; left: -10000px; top: 0; width: 1px; height: 1px; overflow: hidden; }

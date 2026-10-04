@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testes de Cálculo · Capacidade Produtiva</title>
+  <link rel="icon" type="image/png" href="../img/adm-logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/paginas.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="Navegação">
+  <div class="navbar-container">
+    <a class="navbar-brand" href="../index.html">
+      <img class="navbar-logo" src="../img/adm-logo.png" alt="ADM">
+      <span class="navbar-divider" aria-hidden="true"></span>
+      <span class="navbar-title">Capacidade Produtiva <span>· Testes</span></span>
+    </a>
+    <a class="navbar-voltar" href="../index.html">← Calculadora</a>
+  </div>
+</nav>
+
+<main class="pagina-container">
+  <header class="pagina-hero">
+    <div class="hero-eyebrow">Qualidade</div>
+    <h1>Testes automatizados de cálculo</h1>
+    <p>Executa as funções reais de <code>capacidade.js</code> e <code>mascaras.js</code>, incluindo a atualização da interface.</p>
+  </header>
+
+  <div class="pagina-body">
+    <div class="info-box info-box-warning">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <p><strong>Valores fictícios, somente para teste.</strong> Os fatores usados aqui (ex.: 3.600 kg/ha) servem apenas para conferir a matemática e não representam dados oficiais. A calculadora usa exclusivamente <code>js/parametros.js</code>.</p>
+    </div>
+
+    <div class="testes-resumo" id="testes-resumo" aria-live="polite">Executando testes…</div>
+
+    <div class="botoes-acao">
+      <button type="button" class="btn btn-primary" id="btn-reexecutar">Executar novamente</button>
+    </div>
+
+    <div id="testes-lista"></div>
+
+    <!-- Interface mínima com os mesmos IDs do index.html (testes de integração) -->
+    <div id="sandbox" class="sandbox" aria-hidden="true"></div>
+  </div>
+</main>
+
+<script src="../js/parametros.js"></script>
+<script src="../js/mascaras.js"></script>
+<script src="../js/capacidade.js"></script>
+<script>
+/* =====================================================================
+   TABELA FICTÍCIA — exclusiva desta página de testes
+   ===================================================================== */
+const TABELA_TESTE = {
+    MT: {
+        SOJA:  { rendimentoKgHa: 3600, pesoSacaKg: 60 },
+        MILHO: { rendimentoKgHa: 6000, pesoSacaKg: 60 }
+    },
+    GO: {
+        SOJA:  { rendimentoKgHa: 3500, pesoSacaKg: 60 },
+        MILHO: { rendimentoKgHa: null, pesoSacaKg: 60 }    // fator não cadastrado
+    },
+    PR: {
+        SOJA:  { rendimentoKgHa: 3000, pesoSacaKg: 50 },    // saca diferente (testa leitura da tabela)
+        TRIGO: { rendimentoKgHa: 3000, pesoSacaKg: null }   // sem peso de saca
+    }
+    // AC não existe na tabela → "UF sem parâmetro"
+};
+
+/* =====================================================================
+   MINI FRAMEWORK DE TESTES
+   ===================================================================== */
+let grupos = [];
+function grupo(nome, testes) { grupos.push({ nome, testes }); }
+
+function igual(obtido, esperado, rotulo) {
+    if (obtido !== esperado) {
+        throw new Error((rotulo ? rotulo + ': ' : '') + 'esperado «' + esperado + '», obtido «' + obtido + '»');
+    }
+}
+function aproximado(obtido, esperado, rotulo, tol) {
+    if (Math.abs(obtido - esperado) > (tol || 1e-9)) {
+        throw new Error((rotulo ? rotulo + ': ' : '') + 'esperado ' + esperado + ', obtido ' + obtido);
+    }
+}
+function verdadeiro(cond, rotulo) { if (!cond) throw new Error(rotulo || 'condição falsa'); }
+
+/* =====================================================================
+   INTERFACE DE TESTE (mesmos IDs do index.html)
+   ===================================================================== */
+function montarSandbox() {
+    const s = document.getElementById('sandbox');
+    s.innerHTML =
+        '<input id="' + IDS.area + '" data-mascara="decimal" data-casas="2" data-max-inteiros="9">' +
+        '<small id="' + IDS.areaAviso + '" hidden></small>' +
+        '<select id="' + IDS.produto + '"><option value="">—</option></select>' +
+        '<select id="' + IDS.uf + '"><option value="">—</option></select>' +
+        '<div id="' + IDS.status + '"><span id="' + IDS.statusTexto + '"></span></div>' +
+        ['kpiArea','kpiRendimento','kpiKg','kpiToneladas','kpiSacas','detProduto','detUF',
+         'detRendimento','detPesoSaca','detFonte','formulaArea','formulaRend','formulaKg',
+         'formulaTon','formulaSacas','formulaPesoSaca']
+            .map(function (k) { return '<span id="' + IDS[k] + '"></span>'; }).join('') +
+        '<p id="' + IDS.justificativa + '"></p>' +
+        '<button id="' + IDS.btnCopiar + '"></button><button id="' + IDS.btnLimpar + '"></button>';
+    aplicarMascaras(s);
+    inicializarCalculadora();
+}
+
+function txt(chave) { return document.getElementById(IDS[chave]).textContent; }
+function digitarArea(valor) {
+    const c = document.getElementById(IDS.area);
+    c.value = valor;
+    c.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function escolher(chave, valor) {
+    const s = document.getElementById(IDS[chave]);
+    s.value = valor;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function preencher(area, produto, uf) {
+    escolher('produto', produto);
+    escolher('uf', uf);
+    digitarArea(area);
+}
+
+/* =====================================================================
+   CASOS DE TESTE
+   ===================================================================== */
+const MSG_SEM_PARAMETRO = 'Não existe fator de rendimento cadastrado para esta combinação de produto e UF.';
+
+grupo('Cálculo principal', [
+    ['Área inteira (1.250 ha × 3.600 kg/ha)', function () {
+        const p = processarCalculo({ area: 1250, produto: 'SOJA', uf: 'MT' }, TABELA_TESTE);
+        verdadeiro(p.ok, 'cálculo deveria ser válido');
+        aproximado(p.resultado.capacidadeKg, 4500000, 'kg');
+        aproximado(p.resultado.capacidadeToneladas, 4500, 'toneladas');
+        aproximado(p.resultado.capacidadeSacas, 75000, 'sacas');
+    }],
+    ['Área decimal (1.250,50 ha)', function () {
+        const p = processarCalculo({ area: converterNumeroBR('1.250,50'), produto: 'SOJA', uf: 'MT' }, TABELA_TESTE);
+        aproximado(p.resultado.capacidadeKg, 4501800, 'kg', 1e-6);
+        igual(formatarToneladas(p.resultado.capacidadeToneladas), '4.501,80 toneladas');
+        igual(formatarSacas(p.resultado.capacidadeSacas), '75.030 sacas');
+    }],
+    ['Produto válido retorna o fator correto', function () {
+        igual(buscarParametro('MT', 'MILHO', TABELA_TESTE).rendimentoKgHa, 6000);
+    }],
+    ['UF válida retorna o fator correto', function () {
+        igual(buscarParametro('GO', 'SOJA', TABELA_TESTE).rendimentoKgHa, 3500);
+    }],
+    ['Conversão kg → toneladas (÷ 1.000)', function () {
+        const r = calcularCapacidade(10, { rendimentoKgHa: 3250, pesoSacaKg: 60 });
+        aproximado(r.capacidadeKg, 32500);
+        aproximado(r.capacidadeToneladas, 32.5);
+    }],
+    ['Conversão kg → sacas usa o peso da saca da tabela', function () {
+        const p = processarCalculo({ area: 100, produto: 'SOJA', uf: 'PR' }, TABELA_TESTE);
+        aproximado(p.resultado.capacidadeKg, 300000);
+        aproximado(p.resultado.capacidadeSacas, 6000, 'sacas de 50 kg');
+    }]
+]);
+
+grupo('Validações', [
+    ['Produto sem parâmetro (GO + Milho com fator nulo)', function () {
+        const v = validarEntrada({ area: 100, produto: 'MILHO', uf: 'GO' }, TABELA_TESTE);
+        igual(v.codigo, 'SEM_PARAMETRO');
+        igual(v.mensagem, MSG_SEM_PARAMETRO);
+    }],
+    ['Produto inexistente na UF (MT + Trigo)', function () {
+        igual(validarEntrada({ area: 100, produto: 'TRIGO', uf: 'MT' }, TABELA_TESTE).codigo, 'SEM_PARAMETRO');
+    }],
+    ['UF sem parâmetro (AC não está na tabela)', function () {
+        const p = processarCalculo({ area: 100, produto: 'SOJA', uf: 'AC' }, TABELA_TESTE);
+        verdadeiro(!p.ok, 'não deveria calcular');
+        igual(p.erro.mensagem, MSG_SEM_PARAMETRO);
+    }],
+    ['Peso da saca ausente impede o cálculo', function () {
+        igual(validarEntrada({ area: 100, produto: 'TRIGO', uf: 'PR' }, TABELA_TESTE).codigo, 'SEM_PESO_SACA');
+    }],
+    ['Área zero não calcula', function () {
+        igual(validarEntrada({ area: 0, produto: 'SOJA', uf: 'MT' }, TABELA_TESTE).codigo, 'AREA_ZERO');
+        igual(validarEntrada({ area: converterNumeroBR('0,00'), produto: 'SOJA', uf: 'MT' }, TABELA_TESTE).codigo, 'AREA_ZERO');
+    }],
+    ['Campos vazios não calculam', function () {
+        igual(validarEntrada({ area: NaN, produto: '', uf: '' }, TABELA_TESTE).codigo, 'AREA_VAZIA');
+        igual(validarEntrada({ area: converterNumeroBR(''), produto: 'SOJA', uf: 'MT' }, TABELA_TESTE).codigo, 'AREA_VAZIA');
+    }],
+    ['Produto não selecionado não calcula', function () {
+        igual(validarEntrada({ area: 10, produto: '', uf: 'MT' }, TABELA_TESTE).codigo, 'PRODUTO_VAZIO');
+    }],
+    ['UF não selecionada não calcula', function () {
+        igual(validarEntrada({ area: 10, produto: 'SOJA', uf: '' }, TABELA_TESTE).codigo, 'UF_VAZIA');
+    }]
+]);
+
+grupo('Formatação brasileira e máscaras', [
+    ['formatarArea / Rendimento / Peso / Toneladas / Sacas', function () {
+        igual(formatarArea(1250.5), '1.250,50 ha');
+        igual(formatarRendimento(3600), '3.600 kg/ha');
+        igual(formatarPeso(4500000), '4.500.000 kg');
+        igual(formatarToneladas(4500), '4.500,00 toneladas');
+        igual(formatarSacas(75000), '75.000 sacas');
+    }],
+    ['converterNumeroBR', function () {
+        igual(converterNumeroBR('1.250,50'), 1250.5);
+        igual(converterNumeroBR('1250'), 1250);
+        igual(converterNumeroBR('0,5'), 0.5);
+        verdadeiro(Number.isNaN(converterNumeroBR('')), 'vazio deve ser NaN');
+        verdadeiro(Number.isNaN(converterNumeroBR(',')), 'só vírgula deve ser NaN');
+    }],
+    ['Máscara decimal (milhar + 2 casas)', function () {
+        const i = document.createElement('input');
+        i.dataset.casas = '2';
+        i.value = '1250,567'; mascaraDecimalBR(i); igual(i.value, '1.250,56');
+        i.value = '0001250';  mascaraDecimalBR(i); igual(i.value, '1.250');
+        i.value = ',5';       mascaraDecimalBR(i); igual(i.value, '0,5');
+    }],
+    ['Valores colados em formato BR ou US', function () {
+        igual(normalizarTextoColado('1250.50'), '1250,50');
+        igual(normalizarTextoColado('1,250.50'), '1250,50');
+        igual(normalizarTextoColado('1.250,50'), '1250,50');
+        igual(normalizarTextoColado('1.250.000'), '1250000');
+    }]
+]);
+
+grupo('Justificativa', [
+    ['Texto idêntico ao modelo especificado', function () {
+        const p = processarCalculo({ area: 1250, produto: 'SOJA', uf: 'MT' }, TABELA_TESTE);
+        igual(montarJustificativaTexto(p.resultado),
+            'A área indicada possui 1.250,00 hectares de área produtiva. Considerando o fator médio de ' +
+            'rendimento estabelecido pela CONAB para o Estado MT, de 3.600 kg/ha, a capacidade estimada de ' +
+            'produção da área é de aproximadamente 4.500.000 kg, o que corresponde a 4.500,00 toneladas e 75.000 sacas.');
+    }]
+]);
+
+grupo('Interface (atualização automática)', [
+    ['Cálculo completo atualiza indicadores', function () {
+        limparCalculo();
+        preencher('1250', 'SOJA', 'MT');
+        igual(txt('kpiArea'), '1.250,00 ha');
+        igual(txt('kpiRendimento'), '3.600 kg/ha');
+        igual(txt('kpiKg'), '4.500.000 kg');
+        igual(txt('kpiToneladas'), '4.500,00 toneladas');
+        igual(txt('kpiSacas'), '75.000 sacas');
+        verdadeiro(!document.getElementById(IDS.btnCopiar).disabled, 'botão copiar deveria estar habilitado');
+    }],
+    ['Alteração de área recalcula', function () {
+        preencher('1250', 'SOJA', 'MT');
+        digitarArea('1000');
+        igual(txt('kpiKg'), '3.600.000 kg');
+        digitarArea('1000,5');
+        igual(document.getElementById(IDS.area).value, '1.000,5');
+        igual(txt('kpiKg'), '3.601.800 kg');
+    }],
+    ['Alteração de produto recalcula', function () {
+        preencher('1000', 'SOJA', 'MT');
+        escolher('produto', 'MILHO');
+        igual(txt('kpiRendimento'), '6.000 kg/ha');
+        igual(txt('kpiKg'), '6.000.000 kg');
+    }],
+    ['Alteração de UF recalcula', function () {
+        preencher('1000', 'SOJA', 'MT');
+        escolher('uf', 'GO');
+        igual(txt('kpiKg'), '3.500.000 kg');
+        igual(txt('detUF'), 'GO');
+    }],
+    ['Combinação sem parâmetro limpa o resultado e mostra aviso', function () {
+        preencher('1000', 'MILHO', 'GO');
+        igual(txt('statusTexto'), MSG_SEM_PARAMETRO);
+        igual(document.getElementById(IDS.status).dataset.estado, 'aviso');
+        igual(txt('kpiKg'), '—');
+        igual(txt('justificativa'), MSG_SEM_PARAMETRO, 'aviso no card do texto');
+        igual(txt('kpiToneladas'), '—');
+        verdadeiro(document.getElementById(IDS.btnCopiar).disabled, 'copiar deveria estar desabilitado');
+    }],
+    ['Área zero mostra erro e não calcula', function () {
+        preencher('0', 'SOJA', 'MT');
+        igual(txt('kpiKg'), '—');
+        igual(document.getElementById(IDS.status).dataset.estado, 'erro');
+        verdadeiro(!document.getElementById(IDS.areaAviso).hidden, 'aviso do campo deveria aparecer');
+    }],
+    ['Atualização da justificativa', function () {
+        preencher('1250', 'SOJA', 'MT');
+        const j = document.getElementById(IDS.justificativa);
+        igual(j.textContent, montarJustificativaTexto(ultimoResultado));
+        igual(j.querySelectorAll('strong').length, 6, 'valores destacados');
+        digitarArea('2500');
+        verdadeiro(j.textContent.includes('9.000.000 kg'), 'justificativa deveria refletir a nova área');
+    }],
+    ['Novo cálculo / Limpar zera campos e resultados', function () {
+        preencher('1250', 'SOJA', 'MT');
+        limparCalculo();
+        igual(document.getElementById(IDS.area).value, '');
+        igual(document.getElementById(IDS.produto).value, '');
+        igual(document.getElementById(IDS.uf).value, '');
+        igual(txt('kpiArea'), '—');
+        igual(txt('kpiKg'), '—');
+        verdadeiro(ultimoResultado === null, 'último resultado deveria ser nulo');
+    }]
+]);
+
+grupo('Integridade da tabela oficial (js/parametros.js)', [
+    ['Todas as UFs da lista existem na tabela', function () {
+        listaUFs.forEach(function (u) { verdadeiro(parametrosProdutivos[u.sigla], 'UF ausente: ' + u.sigla); });
+    }],
+    ['Fatores são nulos (pendentes) ou números positivos', function () {
+        Object.entries(parametrosProdutivos).forEach(function ([uf, produtos]) {
+            Object.entries(produtos).forEach(function ([cod, p]) {
+                const r = p.rendimentoKgHa;
+                verdadeiro(r === null || r === 0 || valorPositivo(r), uf + '/' + cod + ': rendimento inválido (' + r + ')');
+                verdadeiro(valorPositivo(p.pesoSacaKg), uf + '/' + cod + ': peso da saca inválido');
+            });
+        });
+    }],
+    ['Todo produto da tabela tem nome no catálogo', function () {
+        listarProdutos(parametrosProdutivos).forEach(function (p) {
+            verdadeiro(catalogoProdutos[p.codigo], 'produto sem nome no catálogo: ' + p.codigo);
+        });
+    }]
+]);
+
+/* =====================================================================
+   EXECUÇÃO E RELATÓRIO
+   ===================================================================== */
+function executarTestes() {
+    definirTabelaParametros(TABELA_TESTE);
+    const lista = document.getElementById('testes-lista');
+    lista.innerHTML = '';
+    let total = 0, falhas = 0;
+    const detalhes = [];
+
+    grupos.forEach(function (g) {
+        const bloco = document.createElement('section');
+        bloco.className = 'teste-grupo';
+        const titulo = document.createElement('h2');
+        titulo.textContent = g.nome;
+        bloco.appendChild(titulo);
+
+        g.testes.forEach(function ([nome, fn]) {
+            total++;
+            const linha = document.createElement('div');
+            linha.className = 'teste-linha';
+            let erro = null;
+            try { fn(); } catch (e) { erro = e; falhas++; }
+            linha.dataset.resultado = erro ? 'falhou' : 'passou';
+            linha.innerHTML = '<span class="teste-marca">' + (erro ? '✗' : '✓') + '</span><span class="teste-nome"></span>';
+            linha.querySelector('.teste-nome').textContent = nome;
+            if (erro) {
+                const d = document.createElement('div');
+                d.className = 'teste-erro';
+                d.textContent = erro.message;
+                linha.appendChild(d);
+            }
+            detalhes.push({ grupo: g.nome, nome, ok: !erro, erro: erro ? erro.message : null });
+            bloco.appendChild(linha);
+        });
+        lista.appendChild(bloco);
+    });
+
+    const resumo = document.getElementById('testes-resumo');
+    resumo.dataset.resultado = falhas ? 'falhou' : 'passou';
+    resumo.textContent = falhas
+        ? falhas + ' de ' + total + ' testes falharam.'
+        : 'Todos os ' + total + ' testes passaram.';
+    window.resultadoTestes = { total, falhas, detalhes };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    definirTabelaParametros(TABELA_TESTE);
+    montarSandbox();
+    executarTestes();
+    document.getElementById('btn-reexecutar').addEventListener('click', executarTestes);
+});
+</script>
+</body>
+</html>

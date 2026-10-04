@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Capacidade Produtiva</title>
+  <meta name="description" content="Estimativa de produção por área, produto e Estado.">
+  <link rel="icon" type="image/png" href="./img/adm-logo.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/index.css">
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar" aria-label="Navegação principal">
+  <div class="navbar-container">
+    <a class="navbar-brand" href="#topo">
+      <img class="navbar-logo" src="./img/adm-logo.png" alt="ADM">
+      <span class="navbar-divider" aria-hidden="true"></span>
+      <span class="navbar-title">Capacidade Produtiva <span>· Estimativa</span></span>
+    </a>
+    <ul class="navbar-links" id="menu-principal">
+      <li><a href="./paginas/guia_rapido.html">Guia</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ═══════════════ CONTAINER PRINCIPAL ═══════════════ -->
+<main class="container" id="topo">
+
+  <div class="content-wrapper">
+
+    <!-- ═══════════ FORMULÁRIO ═══════════ -->
+    <section id="formulario" aria-labelledby="titulo-formulario">
+      <div class="card card-primary">
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20V10l7-5 7 5v10"/><path d="M9 20v-5h6v5"/></svg>
+          </span>
+          <h2 id="titulo-formulario">Dados da Área Produtiva</h2>
+        </div>
+        <div class="card-body">
+          <form id="form-capacidade" class="form-row" novalidate onsubmit="return false;">
+            <div class="form-group">
+              <label for="area-produtiva">Área produtiva (hectares)</label>
+              <div class="input-unidade">
+                <input type="text" id="area-produtiva" placeholder="Informe a área em hectares"
+                       inputmode="decimal" autocomplete="off"
+                       data-mascara="decimal" data-casas="2" data-max-inteiros="9"
+                       aria-describedby="area-ajuda area-aviso">
+                <span class="unidade" aria-hidden="true">ha</span>
+              </div>
+              <small class="campo-ajuda" id="area-ajuda">Aceita decimais. Ex.: 1.250,50</small>
+              <small class="campo-erro" id="area-aviso" role="alert" hidden></small>
+            </div>
+
+            <div class="form-group">
+              <label for="produto">Produto</label>
+              <select id="produto">
+                <option value="">— Selecione o produto —</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="uf">Estado / UF</label>
+              <select id="uf">
+                <option value="">— Selecione a UF —</option>
+              </select>
+            </div>
+          </form>
+
+          <div id="resumo-fatores" class="info-box" aria-live="polite">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <p data-resumo-texto>Carregando parâmetros…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ TEXTO PRONTO ═══════════ -->
+    <section id="resultado" aria-label="Resultado">
+      <div class="justificativa-card">
+        <div class="justificativa-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <h3>Justificativa da Capacidade Produtiva</h3>
+          <div class="justificativa-acoes">
+            <button type="button" class="btn-mini" id="btn-copiar" disabled title="Copiar justificativa">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copiar
+            </button>
+            <button type="button" class="btn-mini" id="btn-limpar" title="Novo cálculo / Limpar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+              Limpar
+            </button>
+          </div>
+        </div>
+        <p id="justificativa-texto" class="justificativa-texto vazia" aria-live="polite"></p>
+      </div>
+
+      <!-- Cards pequenos -->
+      <div class="mini-cards">
+        <div class="mini-card">
+          <span class="mini-label">Área</span>
+          <span class="mini-valor" id="kpi-area" data-anima>—</span>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">Capacidade em toneladas</span>
+          <span class="mini-valor" id="kpi-toneladas" data-anima>—</span>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">Capacidade em sacas</span>
+          <span class="mini-valor" id="kpi-sacas" data-anima>—</span>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content-wrapper -->
+</main><!-- /container -->
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <img src="./img/adm-logo.png" alt="ADM">
+    </div>
+    <div class="footer-center">
+      <p>Calculadora de Capacidade Produtiva<br>
+      <span>Estimativa de produção por área, produto e Estado &nbsp;·&nbsp; 2026</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="./paginas/guia_rapido.html">Guia de uso</a></li>
+      <li><a href="./README.md">Documentação</a></li>
+      <li><a href="./paginas/teste_calculos.html">Testes</a></li>
+    </ul>
+  </div>
+</footer>
+
+<!-- ═══════════════ SCRIPTS (a ordem importa) ═══════════════ -->
+<script src="./js/parametros.js"></script>
+<script src="./js/mascaras.js"></script>
+<script src="./js/capacidade.js"></script>
+<script src="./js/visual.js"></script>
+
+</body>
+</html>

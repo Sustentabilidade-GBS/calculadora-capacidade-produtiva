@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia Rápido · Capacidade Produtiva</title>
+  <link rel="icon" type="image/png" href="../img/adm-logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/paginas.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="Navegação">
+  <div class="navbar-container">
+    <a class="navbar-brand" href="../index.html">
+      <img class="navbar-logo" src="../img/adm-logo.png" alt="ADM">
+      <span class="navbar-divider" aria-hidden="true"></span>
+      <span class="navbar-title">Capacidade Produtiva <span>· Guia</span></span>
+    </a>
+    <a class="navbar-voltar" href="../index.html">← Calculadora</a>
+  </div>
+</nav>
+
+<main class="pagina-container">
+  <header class="pagina-hero">
+    <div class="hero-eyebrow">Guia de uso</div>
+    <h1>Como usar a Calculadora</h1>
+    <p>Do preenchimento à justificativa pronta para copiar, em quatro passos.</p>
+  </header>
+
+  <div class="pagina-body">
+
+    <h2 class="section-title">Passo a passo</h2>
+    <div class="passos">
+      <div class="passo">
+        <div class="passo-num">1</div>
+        <div>
+          <h3>Informe a área produtiva</h3>
+          <p>Digite a área em hectares. O campo aceita decimais e formata automaticamente no padrão brasileiro (ex.: 1.250,50). Digitar ponto sem vírgula já conta como separador decimal.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">2</div>
+        <div>
+          <h3>Selecione o produto</h3>
+          <p>A lista é montada a partir da tabela de parâmetros. Cada produto tem seu próprio rendimento e peso de saca.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">3</div>
+        <div>
+          <h3>Selecione o Estado / UF</h3>
+          <p>O sistema busca o fator de rendimento da combinação <strong>produto + UF</strong>. Se a combinação não tiver fator cadastrado, aparece um aviso e nenhum valor é estimado.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">4</div>
+        <div>
+          <h3>Confira o resultado e copie a justificativa</h3>
+          <p>Os indicadores e o texto da justificativa se atualizam a cada alteração, sem botão de calcular. Use <em>Copiar justificativa</em> para levar somente a frase final, e <em>Novo cálculo / Limpar</em> para recomeçar.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Como o cálculo funciona</h2>
+    <div class="formula">
+      <span class="formula-label">Capacidade produtiva</span>
+      Capacidade (kg) = Área produtiva (ha) × Rendimento médio (kg/ha)
+    </div>
+    <div class="formula">
+      <span class="formula-label">Conversão para toneladas</span>
+      Toneladas = Capacidade (kg) ÷ 1.000
+    </div>
+    <div class="formula formula-gold">
+      <span class="formula-label">Conversão para sacas</span>
+      Sacas = Capacidade (kg) ÷ Peso da saca (kg) — definido na tabela de parâmetros
+    </div>
+
+    <h2 class="section-title">Exemplo ilustrativo</h2>
+    <div class="info-box info-box-warning">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>Os números abaixo são <strong>meramente ilustrativos</strong> e servem só para mostrar a mecânica do cálculo. Não são fatores oficiais.</p>
+    </div>
+    <div class="exemplo-grid">
+      <div class="exemplo-col">
+        <h4>Entrada</h4>
+        <div class="ex-linha"><span class="el">Área produtiva</span><span class="ev">1.250,00 ha</span></div>
+        <div class="ex-linha"><span class="el">Rendimento (exemplo)</span><span class="ev">3.600 kg/ha</span></div>
+        <div class="ex-linha"><span class="el">Peso da saca</span><span class="ev">60 kg</span></div>
+      </div>
+      <div class="exemplo-col">
+        <h4>Resultado</h4>
+        <div class="ex-linha"><span class="el">Capacidade</span><span class="ev">4.500.000 kg</span></div>
+        <div class="ex-linha"><span class="el">Toneladas</span><span class="ev">4.500,00 t</span></div>
+        <div class="ex-linha"><span class="el">Sacas</span><span class="ev">75.000 sacas</span></div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Para quem mantém os parâmetros</h2>
+    <div class="passos">
+      <div class="passo">
+        <div class="passo-num">A</div>
+        <div>
+          <h3>Abra <code>js/parametros.js</code></h3>
+          <p>É o único arquivo com fatores. A estrutura é <strong>UF → Produto → parâmetros</strong>.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">B</div>
+        <div>
+          <h3>Troque <code>null</code> pelo fator oficial</h3>
+          <p>Ex.: <code>SOJA: { rendimentoKgHa: 3600, pesoSacaKg: 60 }</code>. Enquanto o valor for <code>null</code> (ou 0), a combinação é tratada como “sem fator cadastrado”.</p>
+        </div>
+      </div>
+      <div class="passo">
+        <div class="passo-num">C</div>
+        <div>
+          <h3>Atualize a fonte e rode os testes</h3>
+          <p>Preencha <code>fonteParametros.safraReferencia</code> e abra a página de testes: o grupo “Integridade da tabela oficial” aponta qualquer valor digitado de forma inválida.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-brand"><img src="../img/adm-logo.png" alt="ADM"></div>
+    <div class="footer-center">
+      <p>Calculadora de Capacidade Produtiva<br><span>Estimativa de produção por área, produto e Estado &nbsp;·&nbsp; 2026</span></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="../index.html">← Calculadora</a></li>
+      <li><a href="./teste_calculos.html">Testes</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
