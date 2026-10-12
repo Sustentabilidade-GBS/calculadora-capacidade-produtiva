@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="./img/adm-logo.png">
   <link rel="stylesheet" href="./css/style.css">
   <link rel="stylesheet" href="./css/index.css">
+  <link rel="stylesheet" href="./css/multiplas.css">
 </head>
 <body>
 
@@ -28,7 +29,21 @@
 <!-- ═══════════════ CONTAINER PRINCIPAL ═══════════════ -->
 <main class="container" id="topo">
 
-  <div class="content-wrapper">
+  <!-- ═══════════ ABAS (Calculadora ⇄ Múltiplas Áreas) ═══════════ -->
+  <div class="abas-nav" role="tablist" aria-label="Modo de cálculo">
+    <button type="button" class="aba-btn ativa" role="tab" id="aba-btn-individual" data-aba="individual"
+            aria-controls="aba-individual" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="18"/></svg>
+      Calculadora
+    </button>
+    <button type="button" class="aba-btn" role="tab" id="aba-btn-multiplas" data-aba="multiplas"
+            aria-controls="aba-multiplas" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Múltiplas Áreas
+    </button>
+  </div>
+
+  <div class="content-wrapper" id="aba-individual" role="tabpanel" aria-labelledby="aba-btn-individual">
 
     <!-- ═══════════ FORMULÁRIO ═══════════ -->
     <section id="formulario" aria-labelledby="titulo-formulario">
@@ -92,24 +107,226 @@
         <p id="justificativa-texto" class="justificativa-texto vazia" aria-live="polite"></p>
       </div>
 
-      <!-- Cards pequenos -->
-      <div class="mini-cards">
-        <div class="mini-card">
-          <span class="mini-label">Área</span>
-          <span class="mini-valor" id="kpi-area" data-anima>—</span>
+      <!-- Cards (mesmo padrão da aba Múltiplas Áreas: só o número + botão copiar) -->
+      <div class="ma-kpis">
+        <div class="ma-kpi ma-kpi-destaque">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Área (ha)</span>
+          <button type="button" class="ma-kpi-copiar" data-copiar="kpi-area" data-rotulo="Área" title="Copiar área" aria-label="Copiar área" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="kpi-area" data-anima>—</span>
         </div>
-        <div class="mini-card">
-          <span class="mini-label">Capacidade em toneladas</span>
-          <span class="mini-valor" id="kpi-toneladas" data-anima>—</span>
+        <div class="ma-kpi ma-kpi-destaque">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Capacidade em toneladas</span>
+          <button type="button" class="ma-kpi-copiar" data-copiar="kpi-toneladas" data-rotulo="Capacidade em toneladas" title="Copiar capacidade em toneladas" aria-label="Copiar capacidade em toneladas" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="kpi-toneladas" data-anima>—</span>
         </div>
-        <div class="mini-card">
-          <span class="mini-label">Capacidade em sacas (60kg)</span>
-          <span class="mini-valor" id="kpi-sacas" data-anima>—</span>
+        <div class="ma-kpi">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Capacidade em kg</span>
+          <button type="button" class="ma-kpi-copiar" data-copiar="kpi-capacidade-kg" data-rotulo="Capacidade em kg" title="Copiar capacidade em kg" aria-label="Copiar capacidade em kg" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="kpi-capacidade-kg" data-anima>—</span>
+        </div>
+        <div class="ma-kpi">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Capacidade em sacas (60kg)</span>
+          <button type="button" class="ma-kpi-copiar" data-copiar="kpi-sacas" data-rotulo="Capacidade em sacas" title="Copiar capacidade em sacas" aria-label="Copiar capacidade em sacas" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="kpi-sacas" data-anima>—</span>
         </div>
       </div>
     </section>
 
   </div><!-- /content-wrapper -->
+
+  <!-- ═══════════════ ABA: MÚLTIPLAS ÁREAS (js/multiplas.js · css/multiplas.css) ═══════════════ -->
+  <div class="content-wrapper ma-painel" id="aba-multiplas" role="tabpanel" aria-labelledby="aba-btn-multiplas" hidden>
+
+    <!-- Parâmetros da análise -->
+    <section aria-labelledby="ma-titulo-parametros">
+      <div class="card card-primary">
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </span>
+          <h2 id="ma-titulo-parametros">Parâmetros da Análise</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-row ma-parametros">
+            <div class="form-group">
+              <label for="ma-produto">Produto</label>
+              <select id="ma-produto">
+                <option value="">— Selecione o produto —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ma-uf">Estado / UF</label>
+              <select id="ma-uf">
+                <option value="">— Selecione a UF —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <span class="ma-label">Fator médio de rendimento</span>
+              <div class="ma-fator" id="ma-fator" data-estado="neutro" aria-live="polite">
+                <span class="ma-fator-valor" id="ma-fator-valor">—</span>
+                <span class="ma-fator-detalhe" id="ma-fator-detalhe">Selecione produto e UF para carregar o fator.</span>
+              </div>
+            </div>
+          </div>
+          <p class="ma-dica">O produto e o Estado selecionados são aplicados a todas as áreas desta análise.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cadastro das áreas -->
+    <section aria-labelledby="ma-titulo-areas">
+      <div class="card card-primary">
+        <div class="card-header ma-card-header">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          <h2 id="ma-titulo-areas">Áreas da Análise</h2>
+          <span class="ma-contagem" id="ma-contagem">0 áreas cadastradas</span>
+        </div>
+        <div class="card-body">
+          <!-- Tipo de análise: muda o texto descritivo -->
+          <div class="ma-modo">
+            <span class="ma-label" id="ma-modo-titulo">Tipo de análise</span>
+            <div class="ma-modo-opcoes" role="radiogroup" aria-labelledby="ma-modo-titulo">
+              <button type="button" class="ma-modo-opcao" role="radio" data-modo="uma" aria-checked="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h9l7 6v10H4z"/><path d="M4 12h9V4"/><path d="M13 12l7 0"/></svg>
+                <span><strong>Uma área</strong><small>Soma de polígonos</small></span>
+              </button>
+              <button type="button" class="ma-modo-opcao" role="radio" data-modo="varias" aria-checked="false" tabindex="-1">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span><strong>Várias áreas</strong><small>Áreas distintas</small></span>
+              </button>
+            </div>
+            <p class="ma-modo-info">
+              <span id="ma-modo-origem">Os polígonos são somados e tratados como uma única área. Informe só os hectares.</span>
+            </p>
+          </div>
+
+          <div class="ma-lista-cabecalho" aria-hidden="true">
+            <span>#</span><span id="ma-col-nome">Nome / identificação da área</span><span>Hectares</span><span></span>
+          </div>
+          <ol class="ma-lista" id="ma-lista-areas" aria-label="Áreas cadastradas"></ol>
+          <div class="ma-acoes-lista">
+            <button type="button" class="btn btn-primary ma-btn-adicionar" id="ma-btn-adicionar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span id="ma-txt-adicionar">Adicionar Polígono</span>
+            </button>
+            <button type="button" class="btn btn-secondary ma-btn-limpar" id="ma-btn-limpar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+              Limpar análise
+            </button>
+          </div>
+          <small class="campo-ajuda" id="ma-ajuda">Informe os hectares de cada polígono; eles são somados como uma única área. Aceita decimais (ex.: 1.250,50). Pressione Enter nos hectares para ir ao próximo polígono ou criar um novo.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resultados consolidados -->
+    <section id="ma-resultados" aria-label="Resultado consolidado" data-estado="pendente">
+
+      <div class="ma-kpis">
+        <div class="ma-kpi ma-kpi-destaque">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Hectares totais (ha)</span>
+            <button type="button" class="ma-kpi-copiar" data-copiar="ma-kpi-ha" data-rotulo="Hectares totais" title="Copiar hectares totais" aria-label="Copiar hectares totais" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="ma-kpi-ha" data-ma-anima>—</span>
+        </div>
+        <div class="ma-kpi ma-kpi-destaque">
+          <span class="mini-label">Capacidade em toneladas</span>
+          <span class="ma-kpi-valor" id="ma-kpi-t" data-ma-anima>—</span>
+        </div>
+        <div class="ma-kpi">
+          <div class="ma-kpi-topo">
+            <span class="mini-label">Capacidade em kg</span>
+            <button type="button" class="ma-kpi-copiar" data-copiar="ma-kpi-kg" data-rotulo="Capacidade em kg" title="Copiar capacidade em kg" aria-label="Copiar capacidade em kg" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+          </div>
+          <span class="ma-kpi-valor" id="ma-kpi-kg" data-ma-anima>—</span>
+        </div>
+        <div class="ma-kpi">
+          <span class="mini-label" id="ma-kpi-sacas-label">Capacidade em sacas</span>
+          <span class="ma-kpi-valor" id="ma-kpi-sacas" data-ma-anima>—</span>
+        </div>
+      </div>
+
+      <dl class="ma-resumo">
+        <div><dt id="ma-dt-validas">Polígonos válidos</dt><dd id="ma-kpi-qtd">0</dd></div>
+        <div><dt>Produto</dt><dd id="ma-kpi-produto">—</dd></div>
+        <div><dt>Estado</dt><dd id="ma-kpi-uf">—</dd></div>
+        <div><dt>Rendimento CONAB</dt><dd id="ma-kpi-rend">—</dd></div>
+      </dl>
+
+      <!-- Detalhamento por área -->
+      <div class="card ma-card-tabela">
+        <div class="card-header">
+          <span class="card-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </span>
+          <h2>Detalhamento por Área</h2>
+          <button type="button" class="btn-mini ma-btn-copiar-tabela" id="ma-btn-copiar-linhas" disabled
+                  title="Copiar uma área por linha (Área:… Hectares:… Rendimento:… Capacidade:…)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar em linhas
+          </button>
+          <button type="button" class="btn-mini ma-btn-copiar-tabela" id="ma-btn-copiar-tabela" disabled
+                  title="Copiar a tabela formatada para colar no parecer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copiar tabela
+          </button>
+        </div>
+        <div class="ma-tabela-wrap" tabindex="0" aria-label="Tabela de capacidade por área">
+          <table class="ma-tabela">
+            <thead>
+              <tr>
+                <th scope="col" id="ma-th-nome">Polígono</th>
+                <th scope="col">Hectares</th>
+                <th scope="col">Rendimento (kg/ha)</th>
+                <th scope="col">Capacidade (kg)</th>
+                <th scope="col">Capacidade (t)</th>
+                <th scope="col" class="ma-col-copiar"><span class="ma-sr">Copiar linha</span></th>
+              </tr>
+            </thead>
+            <tbody id="ma-tabela-corpo"></tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td id="ma-tot-ha">—</td>
+                <td>—</td>
+                <td id="ma-tot-kg">—</td>
+                <td id="ma-tot-t">—</td>
+                <td class="ma-col-copiar"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="ma-nota" id="ma-nota-ignoradas" hidden></p>
+      </div>
+
+      <!-- Texto descritivo consolidado -->
+      <div class="justificativa-card">
+        <div class="justificativa-header">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <h3>Texto Descritivo Consolidado</h3>
+          <div class="justificativa-acoes">
+            <button type="button" class="btn-mini" id="ma-btn-copiar" disabled title="Copiar texto consolidado">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copiar
+            </button>
+          </div>
+        </div>
+        <p id="ma-texto" class="justificativa-texto vazia" aria-live="polite"></p>
+      </div>
+    </section>
+
+  </div><!-- /aba-multiplas -->
 </main><!-- /container -->
 
 <!-- ═══════════════ FOOTER ═══════════════ -->
@@ -135,6 +352,7 @@
 <script src="./js/mascaras.js"></script>
 <script src="./js/capacidade.js"></script>
 <script src="./js/visual.js"></script>
+<script src="./js/multiplas.js"></script>
 
 </body>
 </html>

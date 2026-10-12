@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testes · Múltiplas Áreas</title>
+  <link rel="icon" type="image/png" href="../img/adm-logo.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/paginas.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="Navegação">
+  <div class="navbar-container">
+    <a class="navbar-brand" href="../index.html">
+      <img class="navbar-logo" src="../img/adm-logo.png" alt="ADM">
+      <span class="navbar-divider" aria-hidden="true"></span>
+      <span class="navbar-title">Capacidade Produtiva <span>· Testes</span></span>
+    </a>
+    <a class="navbar-voltar" href="../index.html#multiplas-areas">← Múltiplas Áreas</a>
+  </div>
+</nav>
+
+<main class="pagina-container">
+  <header class="pagina-hero">
+    <div class="hero-eyebrow">Qualidade</div>
+    <h1>Testes da aba Múltiplas Áreas</h1>
+    <p>Executa as funções reais de <code>multiplas.js</code> com a tabela oficial de <code>parametros.js</code> (CONAB 2025/26).</p>
+  </header>
+
+  <div class="pagina-body">
+    <div class="testes-resumo" id="testes-resumo" aria-live="polite">Executando testes…</div>
+
+    <div class="botoes-acao">
+      <button type="button" class="btn btn-primary" id="btn-reexecutar">Executar novamente</button>
+    </div>
+
+    <div id="testes-lista"></div>
+  </div>
+</main>
+
+<script src="../js/parametros.js"></script>
+<script src="../js/mascaras.js"></script>
+<script src="../js/capacidade.js"></script>
+<script src="../js/multiplas.js"></script>
+<script>
+/* Mini framework (mesmo padrão de teste_calculos.html) */
+let grupos = [];
+function grupo(nome, testes) { grupos.push({ nome, testes }); }
+function igual(obtido, esperado, rotulo) {
+    if (obtido !== esperado) throw new Error((rotulo ? rotulo + ': ' : '') + 'esperado «' + esperado + '», obtido «' + obtido + '»');
+}
+function aproximado(obtido, esperado, rotulo, tol) {
+    if (Math.abs(obtido - esperado) > (tol || 1e-6)) throw new Error((rotulo ? rotulo + ': ' : '') + 'esperado ' + esperado + ', obtido ' + obtido);
+}
+function verdadeiro(cond, rotulo) { if (!cond) throw new Error(rotulo || 'condição falsa'); }
+
+const MA = window.MultiplasAreas;
+const areas = function (lista) { return lista.map(function (h, i) { return { nome: 'Talhão ' + (i + 1), hectares: h }; }); };
+
+/* Fatores oficiais usados nos casos (lidos da própria tabela, sem valores fictícios) */
+const MT_SOJA  = parametrosProdutivos.MT.SOJA;    // 3.969 kg/ha
+const PR_MILHO = parametrosProdutivos.PR.MILHO;   // 5.920 kg/ha
+
+grupo('Cálculo consolidado', [
+    ['3 áreas — MT / Soja', function () {
+        const r = MA.calcularConsolidado(areas(['100', '250,50', '1.000']), 'MT', 'SOJA');
+        verdadeiro(r.ok, 'deveria calcular');
+        igual(r.qtdAreasValidas, 3, 'áreas válidas');
+        aproximado(r.totalHa, 1350.5, 'hectares');
+        aproximado(r.totalKg, 1350.5 * MT_SOJA.rendimentoKgHa, 'kg');
+        aproximado(r.totalToneladas, 1350.5 * MT_SOJA.rendimentoKgHa / 1000, 't');
+        aproximado(r.totalSacas, 1350.5 * MT_SOJA.rendimentoKgHa / MT_SOJA.pesoSacaKg, 'sacas');
+    }],
+    ['7 áreas — PR / Milho', function () {
+        const r = MA.calcularConsolidado(areas(['10', '20,25', '33,5', '47', '52,75', '61', '75,5']), 'PR', 'MILHO');
+        verdadeiro(r.ok, 'deveria calcular');
+        igual(r.qtdAreasValidas, 7, 'áreas válidas');
+        aproximado(r.totalHa, 300, 'hectares');
+        aproximado(r.totalKg, 300 * PR_MILHO.rendimentoKgHa, 'kg');
+        aproximado(r.totalToneladas, 300 * PR_MILHO.rendimentoKgHa / 1000, 't');
+        aproximado(r.totalSacas, 300 * PR_MILHO.rendimentoKgHa / PR_MILHO.pesoSacaKg, 'sacas');
+    }],
+    ['Total = soma das capacidades individuais', function () {
+        const r = MA.calcularConsolidado(areas(['12,34', '5.678,9', '0,01', '999']), 'GO', 'SOJA');
+        const soma = r.itens.reduce(function (s, a) { return s + a.calculo.capacidadeKg; }, 0);
+        aproximado(r.totalKg, soma, 'kg');
+        r.itens.forEach(function (a) {
+            aproximado(a.calculo.capacidadeKg, a.hectares * parametrosProdutivos.GO.SOJA.rendimentoKgHa, a.nome);
+        });
+    }],
+    ['10 ou mais áreas', function () {
+        const lista = []; for (let i = 0; i < 25; i++) lista.push('40');
+        const r = MA.calcularConsolidado(areas(lista), 'BA', 'SOJA');
+        igual(r.qtdAreasValidas, 25);
+        aproximado(r.totalHa, 1000);
+        aproximado(r.totalKg, 1000 * parametrosProdutivos.BA.SOJA.rendimentoKgHa);
+    }],
+    ['Mesmo resultado que a calculadora individual para a área total', function () {
+        const r = MA.calcularConsolidado(areas(['400', '600,5']), 'SP', 'MILHO');
+        const ind = processarCalculo({ area: 1000.5, produto: 'MILHO', uf: 'SP' });
+        verdadeiro(ind.ok, 'cálculo individual');
+        aproximado(r.totalKg, ind.resultado.capacidadeKg, 'kg');
+        aproximado(r.totalSacas, ind.resultado.capacidadeSacas, 'sacas');
+    }]
+]);
+
+grupo('Troca de parâmetros', [
+    ['Troca de produto usa o fator do novo produto', function () {
+        const a = areas(['100']);
+        aproximado(MA.calcularConsolidado(a, 'MT', 'SOJA').totalKg,  100 * parametrosProdutivos.MT.SOJA.rendimentoKgHa);
+        aproximado(MA.calcularConsolidado(a, 'MT', 'MILHO').totalKg, 100 * parametrosProdutivos.MT.MILHO.rendimentoKgHa);
+    }],
+    ['Troca de UF usa o fator da nova UF', function () {
+        const a = areas(['100']);
+        aproximado(MA.calcularConsolidado(a, 'RS', 'SOJA').totalKg, 100 * parametrosProdutivos.RS.SOJA.rendimentoKgHa);
+        aproximado(MA.calcularConsolidado(a, 'PA', 'SOJA').totalKg, 100 * parametrosProdutivos.PA.SOJA.rendimentoKgHa);
+    }],
+    ['Todas as 27 UFs × produtos calculam com o fator da tabela', function () {
+        listaUFs.forEach(function (u) {
+            listarProdutos(parametrosProdutivos).forEach(function (p) {
+                const r = MA.calcularConsolidado(areas(['1']), u.sigla, p.codigo);
+                verdadeiro(r.ok, u.sigla + '/' + p.codigo);
+                aproximado(r.totalKg, parametrosProdutivos[u.sigla][p.codigo].rendimentoKgHa, u.sigla + '/' + p.codigo);
+            });
+        });
+    }]
+]);
+
+grupo('Validações', [
+    ['Hectares negativos são rejeitados', function () {
+        igual(MA.validarHectares('-5').estado, 'invalido');
+        const r = MA.calcularConsolidado(areas(['-5', '10']), 'MT', 'SOJA');
+        igual(r.qtdAreasValidas, 1); aproximado(r.totalHa, 10);
+    }],
+    ['Áreas sem hectares não são contabilizadas', function () {
+        const r = MA.calcularConsolidado(areas(['', '  ', '10']), 'MT', 'SOJA');
+        igual(r.qtdAreasValidas, 1); aproximado(r.totalHa, 10); igual(r.ignoradas.length, 2);
+    }],
+    ['Área zero não é contabilizada', function () {
+        igual(MA.validarHectares('0').estado, 'zero');
+        igual(MA.validarHectares('0,00').estado, 'zero');
+        igual(MA.calcularConsolidado(areas(['0', '5']), 'MT', 'SOJA').qtdAreasValidas, 1);
+    }],
+    ['Texto inválido é rejeitado', function () {
+        igual(MA.validarHectares('abc').estado, 'invalido');
+        igual(MA.validarHectares('1,2,3').estado, 'invalido');
+    }],
+    ['Formato brasileiro (milhar e decimal)', function () {
+        aproximado(MA.validarHectares('1.250,50').valor, 1250.5);
+        aproximado(MA.validarHectares('0,5').valor, 0.5);
+        aproximado(MA.validarHectares('12.345.678,9').valor, 12345678.9);
+    }],
+    ['Sem produto → não apresenta resultado válido', function () {
+        const r = MA.calcularConsolidado(areas(['10']), 'MT', '');
+        verdadeiro(!r.ok); igual(r.erro.codigo, 'PRODUTO_VAZIO'); verdadeiro(Number.isNaN(r.totalKg));
+    }],
+    ['Sem UF → não apresenta resultado válido', function () {
+        const r = MA.calcularConsolidado(areas(['10']), '', 'SOJA');
+        verdadeiro(!r.ok); igual(r.erro.codigo, 'UF_VAZIA');
+    }],
+    ['Combinação inexistente → aviso de fator ausente', function () {
+        const r = MA.calcularConsolidado(areas(['10']), 'MT', 'TRIGO');
+        verdadeiro(!r.ok); igual(r.erro.codigo, 'SEM_PARAMETRO');
+    }],
+    ['Nenhuma área válida → não calcula', function () {
+        const r = MA.calcularConsolidado(areas(['', '0']), 'MT', 'SOJA');
+        verdadeiro(!r.ok); igual(r.erro.codigo, 'SEM_AREAS'); igual(r.totalHa, 0);
+    }],
+    ['Nome vazio vira "Área N"', function () {
+        const r = MA.calcularConsolidado([{ nome: '', hectares: '1' }, { nome: 'Sede', hectares: '2' }], 'MT', 'SOJA');
+        igual(r.itens[0].nome, 'Área 1'); igual(r.itens[1].nome, 'Sede');
+    }]
+]);
+
+const poligonos = function (lista) { return lista.map(function (h) { return { nome: '', hectares: h }; }); };
+
+grupo('Tipo de análise (uma área × várias áreas)', [
+    ['Sem nomes → automático "uma área"', function () {
+        igual(MA.sugerirModo(poligonos(['10', '20'])), 'uma');
+        igual(MA.calcularConsolidado(poligonos(['10']), 'MT', 'SOJA').modo, 'uma');
+    }],
+    ['Algum nome preenchido → automático "várias áreas"', function () {
+        igual(MA.sugerirModo([{ nome: '', hectares: '1' }, { nome: 'CAR-123', hectares: '2' }]), 'varias');
+    }],
+    ['Espaços em branco não contam como nome', function () {
+        igual(MA.sugerirModo([{ nome: '   ', hectares: '1' }]), 'uma');
+    }],
+    ['Modo escolhido manualmente prevalece', function () {
+        igual(MA.calcularConsolidado(areas(['10']), 'MT', 'SOJA', undefined, 'uma').modo, 'uma');
+        igual(MA.calcularConsolidado(poligonos(['10']), 'MT', 'SOJA', undefined, 'varias').modo, 'varias');
+    }],
+    ['Nome vazio vira "Polígono N" no modo uma área', function () {
+        igual(MA.calcularConsolidado(poligonos(['1', '2']), 'MT', 'SOJA').itens[1].nome, 'Polígono 2');
+    }],
+    ['O modo não altera os números', function () {
+        const a = MA.calcularConsolidado(areas(['100', '250,50']), 'MT', 'SOJA', undefined, 'uma');
+        const b = MA.calcularConsolidado(areas(['100', '250,50']), 'MT', 'SOJA', undefined, 'varias');
+        aproximado(a.totalKg, b.totalKg); aproximado(a.totalHa, b.totalHa);
+    }]
+]);
+
+grupo('Texto descritivo consolidado', [
+    ['Uma área: texto idêntico ao da calculadora individual', function () {
+        const r = MA.calcularConsolidado(poligonos(['500', '1.015']), 'MT', 'SOJA');
+        const ind = processarCalculo({ area: 1515, produto: 'SOJA', uf: 'MT' });
+        igual(MA.montarTextoConsolidado(r), montarJustificativaTexto(ind.resultado));
+    }],
+    ['Uma área: exemplo do parecer (1.515 ha · MT · Soja)', function () {
+        const r = MA.calcularConsolidado(poligonos(['500', '1.015']), 'MT', 'SOJA');
+        igual(MA.montarTextoConsolidado(r),
+            'A área indicada possui aproximadamente 1.515,00 hectares de área produtiva. Considerando o fator médio de '
+            + 'rendimento estabelecido pela CONAB para o Estado MT, de 3.969 kg/ha, a capacidade estimada de produção '
+            + 'da área é de aproximadamente 6.013.035 kg, o que corresponde a 6.013,04 toneladas e 100.217 sacas de 60 kg.');
+    }],
+    ['Várias áreas: texto "As áreas indicadas, em conjunto…"', function () {
+        const r = MA.calcularConsolidado([{ nome: 'CAR-A', hectares: '10' }, { nome: 'CAR-B', hectares: '9,89' }], 'MT', 'SOJA');
+        igual(MA.montarTextoConsolidado(r),
+            'As áreas indicadas, em conjunto, possuem aproximadamente 19,89 hectares de área produtiva. Considerando o '
+            + 'fator médio de rendimento estabelecido pela CONAB para o Estado MT, de 3.969 kg/ha, a capacidade estimada '
+            + 'de produção das áreas é de aproximadamente 78.943 kg, o que corresponde a 78,94 toneladas e 1.316 sacas de 60 kg.');
+    }],
+    ['Sem resultado válido não gera texto', function () {
+        igual(MA.montarTextoConsolidado(MA.calcularConsolidado(areas(['10']), '', 'SOJA')), '');
+    }]
+]);
+
+grupo('Cópia em linhas', [
+    ['Rótulo "Área:" no modo várias áreas', function () {
+        const r = MA.calcularConsolidado([{ nome: 'car-x', hectares: '1.111' }], 'MT', 'MILHO');
+        igual(MA.montarTextoEmLinhas(r), 'Área:car-x Hectares:1.111,00 Rendimento (kg/ha):7.681 Capacidade (kg):8.533.591 Capacidade (t):8.533,59');
+    }],
+    ['Rótulo "Polígono:" no modo uma área', function () {
+        const r = MA.calcularConsolidado(poligonos(['1.111']), 'MT', 'MILHO');
+        igual(MA.montarTextoEmLinhas(r), 'Polígono:1 Hectares:1.111,00 Rendimento (kg/ha):7.681 Capacidade (kg):8.533.591 Capacidade (t):8.533,59');
+    }]
+]);
+
+grupo('Isolamento da calculadora original', [
+    ['Tabela ativa continua sendo a oficial', function () { verdadeiro(obterTabelaParametros() === parametrosProdutivos); }],
+    ['Funções originais seguem disponíveis', function () {
+        ['calcularCapacidade', 'processarCalculo', 'atualizarCalculo', 'montarJustificativaTexto', 'inicializarCalculadora']
+            .forEach(function (f) { verdadeiro(typeof window[f] === 'function', f); });
+    }]
+]);
+
+function executarTestes() {
+    const lista = document.getElementById('testes-lista');
+    lista.innerHTML = '';
+    let total = 0, falhas = 0;
+    const detalhes = [];
+    grupos.forEach(function (g) {
+        const bloco = document.createElement('section');
+        bloco.className = 'teste-grupo';
+        const titulo = document.createElement('h2');
+        titulo.textContent = g.nome;
+        bloco.appendChild(titulo);
+        g.testes.forEach(function ([nome, fn]) {
+            total++;
+            const linha = document.createElement('div');
+            linha.className = 'teste-linha';
+            let erro = null;
+            try { fn(); } catch (e) { erro = e; falhas++; }
+            linha.dataset.resultado = erro ? 'falhou' : 'passou';
+            linha.innerHTML = '<span class="teste-marca">' + (erro ? '✗' : '✓') + '</span><span class="teste-nome"></span>';
+            linha.querySelector('.teste-nome').textContent = nome;
+            if (erro) {
+                const d = document.createElement('div');
+                d.className = 'teste-erro';
+                d.textContent = erro.message;
+                linha.appendChild(d);
+            }
+            detalhes.push({ grupo: g.nome, nome, ok: !erro, erro: erro ? erro.message : null });
+            bloco.appendChild(linha);
+        });
+        lista.appendChild(bloco);
+    });
+    const resumo = document.getElementById('testes-resumo');
+    resumo.dataset.resultado = falhas ? 'falhou' : 'passou';
+    resumo.textContent = falhas ? falhas + ' de ' + total + ' testes falharam.' : 'Todos os ' + total + ' testes passaram.';
+    window.resultadoTestes = { total, falhas, detalhes };
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    executarTestes();
+    document.getElementById('btn-reexecutar').addEventListener('click', executarTestes);
+});
+</script>
+</body>
+</html>

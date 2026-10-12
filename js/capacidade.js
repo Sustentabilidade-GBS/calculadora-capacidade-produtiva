@@ -241,7 +241,7 @@ function nomeFonte() {
 
 function montarSegmentosJustificativa(r) {
     return [
-        { texto: 'A área indicada possui ' },
+        { texto: 'A área indicada possui aproximadamente ' },
         { texto: formatarNumero(r.areaHa, 2) + ' hectares', destaque: true },
         { texto: ' de área produtiva. Considerando o fator médio de rendimento estabelecido pela ' + nomeFonte() + ' para o Estado ' },
         { texto: r.uf, destaque: true },
@@ -253,7 +253,7 @@ function montarSegmentosJustificativa(r) {
         { texto: formatarToneladas(r.capacidadeToneladas), destaque: true },
         { texto: ' e ' },
         { texto: formatarSacas(r.capacidadeSacas), destaque: true },
-        { texto: '.' }
+        { texto: ' de 60 kg.' }
     ];
 }
 
@@ -382,7 +382,7 @@ function atualizarCalculo() {
     definirTexto('detFonte',      descreverFonte());
 
     // Indicadores
-    definirTexto('kpiArea',       areaValida ? formatarArea(entrada.area) : TRACO);
+    definirTexto('kpiArea',       areaValida ? formatarNumero(entrada.area, 2) : TRACO);   // cards: só o número (a unidade está no título)
     definirTexto('kpiRendimento', temFator ? formatarRendimento(parametro.rendimentoKgHa) : TRACO);
 
     // Fórmula "Como o cálculo é realizado?" com os valores atuais
@@ -393,9 +393,9 @@ function atualizarCalculo() {
     if (processo.ok) {
         const r = processo.resultado;
         ultimoResultado = r;
-        definirTexto('kpiKg',        formatarPeso(r.capacidadeKg));
-        definirTexto('kpiToneladas', formatarToneladas(r.capacidadeToneladas));
-        definirTexto('kpiSacas',     formatarSacas(r.capacidadeSacas));
+        definirTexto('kpiKg',        formatarNumero(r.capacidadeKg, 0));
+        definirTexto('kpiToneladas', formatarNumero(r.capacidadeToneladas, 2));
+        definirTexto('kpiSacas',     formatarNumero(r.capacidadeSacas, 0));
         definirTexto('formulaKg',    formatarPeso(r.capacidadeKg));
         definirTexto('formulaTon',   formatarToneladas(r.capacidadeToneladas));
         definirTexto('formulaSacas', formatarSacas(r.capacidadeSacas));

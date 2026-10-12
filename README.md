@@ -10,9 +10,9 @@ Aplicação web estática (HTML, CSS e JavaScript puro). Ela não tem backend, b
 
 1. Abra o `index.html` direto no navegador, com duplo clique. Não precisa de servidor.
 2. Informe a **área produtiva (ha)**, o **produto** e a **UF**.
-3. O texto pronto (justificativa) e os cards de **Área**, **Capacidade em toneladas** e **Capacidade em sacas** são atualizados automaticamente a cada alteração.
+3. O texto pronto (justificativa) e os cards de **Área (ha)**, **Capacidade em toneladas**, **Capacidade em kg** e **Capacidade em sacas** são atualizados automaticamente a cada alteração. Os cards mostram só o número (a unidade está no título) e cada um tem um botão para copiar o valor.
 
-A página tem só três blocos: dados de preenchimento → texto pronto (com os botões Copiar e Limpar) → cards pequenos. Enquanto o cálculo não é possível, o próprio card do texto mostra o que falta preencher ou o aviso de fator não cadastrado.
+A página tem só três blocos: dados de preenchimento → texto pronto (com os botões Copiar e Limpar) → cards (com botão copiar). Enquanto o cálculo não é possível, o próprio card do texto mostra o que falta preencher ou o aviso de fator não cadastrado.
 
 > **Estado atual:** fatores de Soja e Milho cadastrados para as 27 UFs (CONAB, safra 2025/26). Uma combinação sem fator mostra o aviso
 > *"Não existe fator de rendimento cadastrado para esta combinação de produto e UF."*
@@ -31,7 +31,7 @@ O rendimento e o peso da saca vêm da combinação **UF + Produto** na tabela de
 
 ### Justificativa gerada
 
-> A área indicada possui **X hectares** de área produtiva. Considerando o fator médio de rendimento estabelecido pela CONAB para o Estado **UF**, de **N kg/ha**, a capacidade estimada de produção da área é de aproximadamente **K kg**, o que corresponde a **T toneladas** e **S sacas**.
+> A área indicada possui aproximadamente **X hectares** de área produtiva. Considerando o fator médio de rendimento estabelecido pela CONAB para o Estado **UF**, de **N kg/ha**, a capacidade estimada de produção da área é de aproximadamente **K kg**, o que corresponde a **T toneladas** e **S sacas** de 60 kg.
 
 O botão **Copiar justificativa** copia só esse texto, sem HTML. O nome do órgão vem de `fonteParametros.orgao`.
 
@@ -168,3 +168,29 @@ Abra `paginas/teste_calculos.html`. Os testes usam as funções reais do sistema
 Cada combinação UF/produto é um objeto, então novos campos entram sem quebrar o cálculo atual. Entre eles: produtividade mínima, média e máxima; cenários conservador, base e otimista; safra; produção mensal ou anual; percentual de aproveitamento; outros tipos de saca e unidades; comparação entre áreas; histórico de cálculos.
 
 Nada disso foi implementado, para não introduzir valores fictícios.
+
+---
+
+## Aba "Múltiplas Áreas"
+
+Análise conjunta de várias áreas com o mesmo produto e a mesma UF. Fica em uma aba própria, ao lado da **Calculadora**, e não altera a calculadora individual.
+
+1. Clique em **Múltiplas Áreas** no topo do painel (ou abra `index.html#multiplas-areas`).
+2. Escolha **Produto** e **Estado / UF**. O fator CONAB é lido de `js/parametros.js`, a mesma tabela da calculadora.
+3. Cadastre as áreas: nome (opcional) e hectares. Use **+ Adicionar Área** ou Enter no campo de hectares. Edite direto nos campos e remova pela lixeira.
+4. Os totais, a tabela por área e o texto consolidado são recalculados a cada alteração. **Copiar** copia o texto.
+5. Botões de cópia: nos cards (copia só o número) e **Copiar tabela** no Detalhamento por Área, que copia a tabela já formatada para colar no parecer (Word/Outlook mantêm bordas e negrito; no Excel cai em células). **Copiar em linhas** copia uma área por linha no formato `Área:… Hectares:… Rendimento (kg/ha):… Capacidade (kg):… Capacidade (t):…`, e o ícone ao fim de cada linha da tabela copia só aquela área.
+
+**Tipo de análise** (seletor no card Áreas da Análise; começa em "Uma área"):
+
+- **Uma área (soma de polígonos)**: só os hectares de cada polígono, sem campo de nome. Usa exatamente o texto da calculadora individual: *"A área indicada possui aproximadamente X hectares…"*.
+- **Várias áreas (áreas distintas)**: cada área tem nome. Texto: *"As áreas indicadas, em conjunto, possuem aproximadamente X hectares de área produtiva. … a capacidade estimada de produção das áreas é de aproximadamente K kg, o que corresponde a T toneladas e S sacas de 60 kg."*
+- Os nomes digitados em "Várias áreas" são guardados ao trocar para "Uma área" (ficam ocultos e não entram no cálculo). "Limpar análise" volta para "Uma área". O modo muda só o texto e os rótulos (Área/Polígono), nunca os números.
+
+Regras: capacidade de cada área = hectares × rendimento (kg/ha); total = soma das áreas válidas. Áreas vazias, zeradas ou inválidas não entram na soma e são sinalizadas.
+
+| Arquivo | Papel |
+|---|---|
+| `js/multiplas.js` | Estado, cálculo consolidado, interface e troca de abas (reaproveita funções de `capacidade.js` e `mascaras.js` sem alterá-las) |
+| `css/multiplas.css` | Estilos isolados (prefixos `.abas-`, `.aba-`, `.ma-`) |
+| `paginas/teste_multiplas.html` | Testes automatizados da aba, com os fatores oficiais |

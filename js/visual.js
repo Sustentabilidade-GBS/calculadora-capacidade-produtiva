@@ -90,14 +90,60 @@ function destacarIndicadoresAlterados() {
 }
 
 
+/* ── COPIAR VALOR DOS CARDS (aba Calculadora) ─────────────────────── */
+function copiarTextoSimples(texto) {
+    const alternativa = function () {
+        const t = document.createElement('textarea');
+        t.value = texto;
+        t.setAttribute('readonly', '');
+        t.style.position = 'fixed';
+        t.style.opacity = '0';
+        document.body.appendChild(t);
+        t.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        t.remove();
+        return ok;
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(texto).then(function () { return true; }, alternativa);
+    }
+    return Promise.resolve(alternativa());
+}
+
+function atualizarBotoesCopiarCards() {
+    document.querySelectorAll('#aba-individual .ma-kpi-copiar').forEach(function (b) {
+        const alvo = document.getElementById(b.dataset.copiar);
+        b.disabled = !alvo || alvo.textContent.trim() === '—';
+    });
+}
+
+function iniciarCopiarCards() {
+    document.querySelectorAll('#aba-individual .ma-kpi-copiar').forEach(function (b) {
+        b.addEventListener('click', function () {
+            const alvo = document.getElementById(b.dataset.copiar);
+            if (!alvo || alvo.textContent.trim() === '—') return;
+            const valor = alvo.textContent.trim();
+            copiarTextoSimples(valor).then(function (ok) {
+                if (ok) mostrarToast((b.dataset.rotulo || 'Valor') + ' copiado: ' + valor, 'ok');
+                else mostrarToast('Não foi possível copiar. Selecione o valor e copie manualmente.', 'erro');
+            });
+        });
+    });
+    atualizarBotoesCopiarCards();
+}
+
+
 /* ── INICIALIZAÇÃO ─────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', function () {
     iniciarMenuMobile();
     iniciarNavegacaoAtiva();
+    iniciarCopiarCards();
     destacarIndicadoresAlterados();
 });
 
 document.addEventListener('capacidade:atualizada', destacarIndicadoresAlterados);
+document.addEventListener('capacidade:atualizada', atualizarBotoesCopiarCards);
 
 document.addEventListener('capacidade:copiado', function (e) {
     if (e.detail && e.detail.ok) mostrarToast('Justificativa copiada para a área de transferência.', 'ok');

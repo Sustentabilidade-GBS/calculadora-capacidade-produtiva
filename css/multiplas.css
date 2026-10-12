@@ -1,0 +1,561 @@
+/* =====================================================================
+   MULTIPLAS.CSS — Abas + aba "Múltiplas Áreas"
+   Calculadora de Capacidade Produtiva
+
+   Estilos ISOLADOS da nova funcionalidade. Todos os seletores usam o
+   prefixo .abas- / .aba- / .ma- (ou #ma-…), para não afetar a
+   calculadora original. Usa apenas os tokens de style.css.
+   Depende de: style.css, index.css
+   ===================================================================== */
+
+/* ── NAVEGAÇÃO ENTRE ABAS ────────────────────────────────────────────── */
+.abas-nav {
+  display: flex;
+  gap: 4px;
+  padding: 0 32px;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.abas-nav::-webkit-scrollbar { display: none; }
+
+.aba-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 18px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.aba-btn svg {
+  width: 16px; height: 16px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.aba-btn:hover { color: var(--navy); background: rgba(1, 33, 105, 0.04); }
+
+.aba-btn[aria-selected="true"] {
+  color: var(--navy);
+  border-bottom-color: var(--verde);
+  background: var(--white);
+}
+
+@media (max-width: 768px) {
+  .abas-nav { padding: 0 8px; }
+  .aba-btn { flex: 1; justify-content: center; padding: 12px 10px; }
+}
+
+/* Garante que o painel oculto não apareça */
+.ma-painel[hidden], #aba-individual[hidden] { display: none !important; }
+
+/* ── PARÂMETROS ──────────────────────────────────────────────────────── */
+.ma-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+}
+
+.ma-fator {
+  min-height: 44px;
+  padding: 7px 13px;
+  border: 1.5px dashed var(--gray-100);
+  border-radius: var(--radius);
+  background: var(--gray-50);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.3;
+}
+
+.ma-fator-valor {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-fator-detalhe { font-size: 12px; color: var(--gray-500); }
+
+.ma-fator[data-estado="ok"] {
+  border-style: solid;
+  border-color: var(--verde);
+  background: var(--verde-pale);
+}
+
+.ma-fator[data-estado="aviso"] {
+  border-style: solid;
+  border-color: var(--warning-bd);
+  background: var(--warning-bg);
+}
+.ma-fator[data-estado="aviso"] .ma-fator-detalhe { color: var(--warning-tx); font-weight: 600; }
+
+.ma-dica { font-size: 13px; color: var(--gray-500); margin-top: -4px; }
+
+/* ── LISTA DE ÁREAS ──────────────────────────────────────────────────── */
+.ma-card-header { flex-wrap: wrap; }
+.ma-card-header h2 { flex: 1; }
+
+.ma-contagem {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--verde-texto);
+  background: var(--verde-pale);
+  border: 1px solid var(--gold-light);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.ma-lista-cabecalho,
+.ma-area {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 200px 44px;
+  gap: 10px;
+  align-items: center;
+}
+
+.ma-lista-cabecalho {
+  padding: 0 4px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+
+.ma-lista {
+  list-style: none;
+  max-height: 460px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px;
+  margin: 0 -4px;
+}
+
+.ma-area {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.ma-area:last-child { border-bottom: 0; }
+
+.ma-area-num {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--white);
+  background: var(--navy);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-area[data-estado="vazio"] .ma-area-num   { background: var(--gray-300); }
+.ma-area[data-estado="zero"] .ma-area-num    { background: var(--warning-bd); }
+.ma-area[data-estado="invalido"] .ma-area-num { background: var(--danger); }
+
+.ma-area-campo { min-width: 0; }
+
+.ma-input-ha { text-align: right; font-variant-numeric: tabular-nums; }
+
+.ma-btn-remover {
+  width: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--white);
+  color: var(--gray-500);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ma-btn-remover svg {
+  width: 17px; height: 17px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ma-btn-remover:hover { color: var(--white); background: var(--danger); border-color: var(--danger); }
+
+.ma-area-msg {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+  margin-top: -4px;
+}
+.ma-area-msg[hidden] { display: none; }
+.ma-area-msg[data-tipo="zero"] { color: var(--warning-tx); }
+
+.ma-acoes-lista {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 8px;
+}
+.ma-acoes-lista .btn { flex: 0 1 auto; min-width: 190px; }
+
+/* Texto só para leitores de tela */
+.ma-sr {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+@media (max-width: 640px) {
+  .ma-lista-cabecalho { display: none; }
+  .ma-area {
+    grid-template-columns: 28px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "num nome remover"
+      "num ha   ha"
+      "num msg  msg";
+    row-gap: 8px;
+    align-items: start;
+  }
+  .ma-area-num { grid-area: num; margin-top: 8px; }
+  .ma-area-campo-nome { grid-area: nome; }
+  .ma-area-campo-ha { grid-area: ha; }
+  .ma-btn-remover { grid-area: remover; }
+  .ma-area-msg { grid-area: msg; grid-column: auto; margin-top: -2px; }
+  .ma-lista { max-height: 60vh; }
+  .ma-acoes-lista .btn { flex: 1; min-width: 0; }
+}
+
+/* ── INDICADORES CONSOLIDADOS ────────────────────────────────────────── */
+.ma-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ma-kpi {
+  background: var(--ivory);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--verde);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ma-kpi-valor {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Destaque: hectares totais e capacidade consolidada */
+.ma-kpi-destaque {
+  background: var(--navy);
+  border-color: var(--navy);
+  border-top-color: var(--verde);
+}
+.ma-kpi-destaque .mini-label { color: rgba(255, 255, 255, 0.7); }
+.ma-kpi-destaque .ma-kpi-valor { color: var(--white); font-size: 23px; }
+
+@media (max-width: 900px) { .ma-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) {
+  .ma-kpis { grid-template-columns: 1fr; gap: 10px; }
+}
+
+.ma-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  background: var(--gray-50);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+}
+.ma-resumo div { display: flex; gap: 6px; align-items: baseline; }
+.ma-resumo dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+.ma-resumo dd { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+/* ── TABELA DE DETALHAMENTO ──────────────────────────────────────────── */
+.ma-card-tabela { margin-bottom: 20px; }
+
+.ma-tabela-wrap {
+  max-height: 480px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ma-tabela {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ma-tabela th,
+.ma-tabela td {
+  padding: 10px 16px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.ma-tabela th:first-child,
+.ma-tabela td:first-child {
+  text-align: left;
+  white-space: normal;
+  min-width: 140px;
+}
+
+.ma-tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--white);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  border-bottom: 2px solid var(--border);
+}
+
+.ma-tabela tbody th { font-weight: 600; color: var(--gray-900); }
+.ma-tabela tbody tr:hover { background: var(--gray-50); }
+
+.ma-tabela tfoot th,
+.ma-tabela tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: var(--verde-pale);
+  font-weight: 800;
+  color: var(--navy);
+  border-top: 2px solid var(--verde);
+  border-bottom: 0;
+}
+
+.ma-tabela-vazia td {
+  text-align: center !important;
+  font-style: italic;
+  color: var(--gray-500);
+}
+
+.ma-nota {
+  padding: 10px 16px;
+  font-size: 12.5px;
+  color: var(--warning-tx);
+  background: var(--warning-bg);
+  border-top: 1px solid var(--border);
+}
+.ma-nota[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .ma-tabela th, .ma-tabela td { padding: 9px 12px; font-size: 13px; }
+}
+
+@media print {
+  .abas-nav, .ma-acoes-lista, .ma-btn-remover { display: none !important; }
+  .ma-lista, .ma-tabela-wrap { max-height: none; overflow: visible; }
+}
+
+/* Destaque rápido quando um valor da aba muda (sem trocar a cor) */
+.ma-atualizado { animation: maPulso 0.5s ease-out; }
+@keyframes maPulso {
+  0%   { opacity: 0.35; transform: translateY(-2px); }
+  100% { opacity: 1;    transform: translateY(0); }
+}
+
+/* ── BOTÕES DE COPIAR (cards e tabela) ───────────────────────────────── */
+.ma-kpi-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.ma-kpi-copiar {
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--navy);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ma-kpi-copiar svg {
+  width: 14px; height: 14px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ma-kpi-copiar:hover:not(:disabled) { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.ma-kpi-copiar:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Variante sobre os cards em destaque (fundo azul) */
+.ma-kpi-destaque .ma-kpi-copiar {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.ma-kpi-destaque .ma-kpi-copiar:hover:not(:disabled) { background: var(--verde); border-color: var(--verde); color: var(--navy); }
+
+.ma-card-tabela .card-header { flex-wrap: wrap; }
+.ma-card-tabela .card-header h2 { flex: 1; }
+.ma-btn-copiar-tabela { white-space: nowrap; }
+
+@media print { .ma-kpi-copiar, .ma-btn-copiar-tabela { display: none !important; } }
+
+/* Copiar por linha */
+.ma-card-tabela .card-header .btn-mini + .btn-mini { margin-left: 0; }
+.ma-tabela .ma-col-copiar { width: 44px; padding: 4px 10px 4px 0; text-align: center; }
+.ma-btn-copiar-linha {
+  width: 30px; height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--gray-500);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ma-btn-copiar-linha svg {
+  width: 14px; height: 14px;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ma-tabela tbody tr:hover .ma-btn-copiar-linha { border-color: var(--border); color: var(--navy); background: var(--white); }
+.ma-btn-copiar-linha:hover { background: var(--navy) !important; border-color: var(--navy) !important; color: var(--white) !important; }
+@media print { .ma-col-copiar { display: none !important; } }
+
+/* ── TIPO DE ANÁLISE (uma área × várias áreas) ───────────────────────── */
+.ma-modo { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--gray-100); }
+
+.ma-modo-opcoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--white);
+}
+
+.ma-modo-opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 18px;
+  font-family: var(--font-sans);
+  text-align: left;
+  color: var(--gray-500);
+  background: var(--white);
+  border: 0;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ma-modo-opcao + .ma-modo-opcao { border-left: 1.5px solid var(--border); }
+.ma-modo-opcao svg {
+  width: 20px; height: 20px; flex-shrink: 0;
+  stroke: currentColor; fill: none; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ma-modo-opcao span { display: flex; flex-direction: column; line-height: 1.25; }
+.ma-modo-opcao strong { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.ma-modo-opcao small { font-size: 12px; }
+.ma-modo-opcao:hover { background: var(--gray-50); color: var(--navy); }
+
+.ma-modo-opcao[aria-checked="true"] {
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: inset 0 -3px 0 var(--verde);
+}
+.ma-modo-opcao[aria-checked="true"] small { color: rgba(255, 255, 255, 0.75); }
+
+.ma-modo-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--gray-500);
+}
+
+.ma-modo-auto {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--verde-texto);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ma-modo-auto[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .ma-modo-opcoes { display: flex; }
+  .ma-modo-opcao { flex: 1; padding: 8px 12px; }
+}
+
+/* Pulso dos valores nos cards da aba Calculadora (mesmo efeito da aba Múltiplas Áreas) */
+.ma-kpi-valor.atualizado { animation: maPulso 0.5s ease-out; }
+
+/* Valores alinhados pela base, mesmo quando um título quebra em duas linhas */
+.ma-kpi-valor { margin-top: auto; }
+
+/* ── MODO "UMA ÁREA": sem campo de nome, só hectares ─────────────────── */
+.ma-lista[data-modo="uma"] .ma-area-campo-nome,
+.ma-lista-cabecalho[data-modo="uma"] #ma-col-nome { display: none; }
+
+.ma-lista[data-modo="uma"] .ma-area,
+.ma-lista-cabecalho[data-modo="uma"] {
+  grid-template-columns: 32px minmax(0, 280px) 44px;
+}
+/* cabeçalho: "#", "Hectares", (vazio) */
+.ma-lista-cabecalho[data-modo="uma"] span:nth-child(3) { text-align: left; }
+
+@media (max-width: 640px) {
+  .ma-lista[data-modo="uma"] .ma-area {
+    grid-template-columns: 28px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "num ha remover"
+      "num msg msg";
+    align-items: center;
+  }
+  .ma-lista[data-modo="uma"] .ma-area-num { margin-top: 0; }
+}

@@ -230,9 +230,9 @@ grupo('Justificativa', [
     ['Texto idêntico ao modelo especificado', function () {
         const p = processarCalculo({ area: 1250, produto: 'SOJA', uf: 'MT' }, TABELA_TESTE);
         igual(montarJustificativaTexto(p.resultado),
-            'A área indicada possui 1.250,00 hectares de área produtiva. Considerando o fator médio de ' +
+            'A área indicada possui aproximadamente 1.250,00 hectares de área produtiva. Considerando o fator médio de ' +
             'rendimento estabelecido pela CONAB para o Estado MT, de 3.600 kg/ha, a capacidade estimada de ' +
-            'produção da área é de aproximadamente 4.500.000 kg, o que corresponde a 4.500,00 toneladas e 75.000 sacas.');
+            'produção da área é de aproximadamente 4.500.000 kg, o que corresponde a 4.500,00 toneladas e 75.000 sacas de 60 kg.');
     }]
 ]);
 
@@ -240,31 +240,31 @@ grupo('Interface (atualização automática)', [
     ['Cálculo completo atualiza indicadores', function () {
         limparCalculo();
         preencher('1250', 'SOJA', 'MT');
-        igual(txt('kpiArea'), '1.250,00 ha');
+        igual(txt('kpiArea'), '1.250,00');
         igual(txt('kpiRendimento'), '3.600 kg/ha');
-        igual(txt('kpiKg'), '4.500.000 kg');
-        igual(txt('kpiToneladas'), '4.500,00 toneladas');
-        igual(txt('kpiSacas'), '75.000 sacas');
+        igual(txt('kpiKg'), '4.500.000');
+        igual(txt('kpiToneladas'), '4.500,00');
+        igual(txt('kpiSacas'), '75.000');
         verdadeiro(!document.getElementById(IDS.btnCopiar).disabled, 'botão copiar deveria estar habilitado');
     }],
     ['Alteração de área recalcula', function () {
         preencher('1250', 'SOJA', 'MT');
         digitarArea('1000');
-        igual(txt('kpiKg'), '3.600.000 kg');
+        igual(txt('kpiKg'), '3.600.000');
         digitarArea('1000,5');
         igual(document.getElementById(IDS.area).value, '1.000,5');
-        igual(txt('kpiKg'), '3.601.800 kg');
+        igual(txt('kpiKg'), '3.601.800');
     }],
     ['Alteração de produto recalcula', function () {
         preencher('1000', 'SOJA', 'MT');
         escolher('produto', 'MILHO');
         igual(txt('kpiRendimento'), '6.000 kg/ha');
-        igual(txt('kpiKg'), '6.000.000 kg');
+        igual(txt('kpiKg'), '6.000.000');
     }],
     ['Alteração de UF recalcula', function () {
         preencher('1000', 'SOJA', 'MT');
         escolher('uf', 'GO');
-        igual(txt('kpiKg'), '3.500.000 kg');
+        igual(txt('kpiKg'), '3.500.000');
         igual(txt('detUF'), 'GO');
     }],
     ['Combinação sem parâmetro limpa o resultado e mostra aviso', function () {
