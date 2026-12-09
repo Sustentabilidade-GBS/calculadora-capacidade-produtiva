@@ -37,7 +37,7 @@
 const fonteParametros = {
     orgao: 'CONAB',
     safraReferencia: '2025/26',
-    atualizadoEm: '2026-10-04'
+    atualizadoEm: '2026-12-08'
 };
 
 
@@ -90,162 +90,162 @@ const parametrosProdutivos = {
     // Acre
     AC: {
         SOJA:   { rendimentoKgHa: 3896, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 4412, pesoSacaKg: 60 }
+        MILHO:  { rendimentoKgHa: 4549, pesoSacaKg: 60 }
     },
 
     // Alagoas
     AL: {
-        SOJA:   { rendimentoKgHa: 3600, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 4200, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 2357, pesoSacaKg: 60 }
     },
 
     // Amapá
     AP: {
         SOJA:   { rendimentoKgHa: 2650, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
+        MILHO:  { rendimentoKgHa: 5034, pesoSacaKg: 60 }
     },
 
     // Amazonas
     AM: {
         SOJA:   { rendimentoKgHa: 3233, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
+        MILHO:  { rendimentoKgHa: 5034, pesoSacaKg: 60 }
     },
 
     // Bahia
     BA: {
-        SOJA:   { rendimentoKgHa: 4260, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 2400, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 4069, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 3357, pesoSacaKg: 60 }
     },
 
     // Ceará
     CE: {
         SOJA:   { rendimentoKgHa: 3718, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 1254, pesoSacaKg: 60 }
+        MILHO:  { rendimentoKgHa: 1268, pesoSacaKg: 60 }
     },
 
     // Distrito Federal
     DF: {
-        SOJA:   { rendimentoKgHa: 4040, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 6250, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 4038, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 6127, pesoSacaKg: 60 }
     },
 
     // Espírito Santo
     ES: {
-        SOJA:   { rendimentoKgHa: 4000, pesoSacaKg: 60 },
+        SOJA:   { rendimentoKgHa: 3834, pesoSacaKg: 60 },
         MILHO:  { rendimentoKgHa: 4532, pesoSacaKg: 60 }
     },
 
     // Goiás
     GO: {
-        SOJA:   { rendimentoKgHa: 3910, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5027, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3908, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5774, pesoSacaKg: 60 }
     },
 
     // Maranhão
     MA: {
-        SOJA:   { rendimentoKgHa: 3552, pesoSacaKg: 60 },
+        SOJA:   { rendimentoKgHa: 3488, pesoSacaKg: 60 },
         MILHO:  { rendimentoKgHa: 5082, pesoSacaKg: 60 }
     },
 
     // Mato Grosso
     MT: {
-        SOJA:   { rendimentoKgHa: 3969, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 7681, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3889, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 7226, pesoSacaKg: 60 }
     },
 
     // Mato Grosso do Sul
     MS: {
-        SOJA:   { rendimentoKgHa: 3603, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 6278, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3575, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5960, pesoSacaKg: 60 }
     },
 
     // Minas Gerais
     MG: {
-        SOJA:   { rendimentoKgHa: 3910, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5629, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3863, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5627, pesoSacaKg: 60 }
     },
 
     // Pará
     PA: {
-        SOJA:   { rendimentoKgHa: 3785, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5086, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3615, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 4905, pesoSacaKg: 60 }
     },
 
     // Paraíba
     PB: {
-        SOJA:   { rendimentoKgHa: 4000, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 543, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3807, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 645, pesoSacaKg: 60 }
     },
 
     // Paraná
     PR: {
-        SOJA:   { rendimentoKgHa: 3777, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5920, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3749, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5855, pesoSacaKg: 60 }
     },
 
     // Pernambuco
     PE: {
         SOJA:   { rendimentoKgHa: 3000, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 788, pesoSacaKg: 60 }
+        MILHO:  { rendimentoKgHa: 629, pesoSacaKg: 60 }
     },
 
     // Piauí
     PI: {
-        SOJA:   { rendimentoKgHa: 3966, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 4549, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3733, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5059, pesoSacaKg: 60 }
     },
 
     // Rio de Janeiro
     RJ: {
-        SOJA:   { rendimentoKgHa: 4000, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3834, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5642, pesoSacaKg: 60 }
     },
 
     // Rio Grande do Norte
     RN: {
-        SOJA:   { rendimentoKgHa: 4000, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 516, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3807, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 523, pesoSacaKg: 60 }
     },
 
     // Rio Grande do Sul
     RS: {
-        SOJA:   { rendimentoKgHa: 2769, pesoSacaKg: 60 },
+        SOJA:   { rendimentoKgHa: 2993, pesoSacaKg: 60 },
         MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
     },
 
     // Rondônia
     RO: {
-        SOJA:   { rendimentoKgHa: 3927, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5176, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3806, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5272, pesoSacaKg: 60 }
     },
 
     // Roraima
     RR: {
-        SOJA:   { rendimentoKgHa: 2958, pesoSacaKg: 60 },
+        SOJA:   { rendimentoKgHa: 3271, pesoSacaKg: 60 },
         MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
     },
 
     // Santa Catarina
     SC: {
-        SOJA:   { rendimentoKgHa: 3850, pesoSacaKg: 60 },
+        SOJA:   { rendimentoKgHa: 3856, pesoSacaKg: 60 },
         MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
     },
 
     // São Paulo
     SP: {
-        SOJA:   { rendimentoKgHa: 3845, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5900, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3784, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 5662, pesoSacaKg: 60 }
     },
 
     // Sergipe
     SE: {
-        SOJA:   { rendimentoKgHa: 4000, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5000, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3807, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 2357, pesoSacaKg: 60 }
     },
 
     // Tocantins
     TO: {
-        SOJA:   { rendimentoKgHa: 3642, pesoSacaKg: 60 },
-        MILHO:  { rendimentoKgHa: 5114, pesoSacaKg: 60 }
+        SOJA:   { rendimentoKgHa: 3464, pesoSacaKg: 60 },
+        MILHO:  { rendimentoKgHa: 4914, pesoSacaKg: 60 }
     },
 };
